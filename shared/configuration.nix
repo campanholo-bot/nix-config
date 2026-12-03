@@ -3,9 +3,8 @@ let
   llm-agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
+  # Nix and system
   time.timeZone = "America/Sao_Paulo";
-
-  # Nix
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"

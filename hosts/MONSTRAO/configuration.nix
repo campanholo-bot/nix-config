@@ -14,13 +14,15 @@
 
   home-manager.users.isolino = ./home.nix;
 
+  # Network
   # Tailscale answers Taildrop inside its own process, where the firewall does not see it.
   services.tailscale.disableTaildrop = true;
 
+  # Nightly install
   # Staged for the next boot, so the NVIDIA driver never changes under a running session.
   system.autoUpgrade.operation = "boot";
 
-  # Disk
+  # Disk and boot
   # The partitions are made by hand beside Windows, and these names are given to them at install.
   boot.initrd.luks.devices.crypted.device = "/dev/disk/by-partlabel/nixos";
   fileSystems."/" = {
@@ -46,7 +48,6 @@
       "dmask=0077"
     ];
   };
-
   boot.lanzaboote.settings.reboot-for-bitlocker = true;
 
   # Hardware

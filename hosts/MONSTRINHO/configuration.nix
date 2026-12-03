@@ -17,10 +17,11 @@
 
   home-manager.users.isolino = ./home.nix;
 
+  # Disk and boot
   console.keyMap = "br-abnt2";
-
   zramSwap.enable = true;
 
+  # Nightly install
   # Reboots when a new kernel or boot image needs it, only while nobody is working.
   system.autoUpgrade = {
     allowReboot = true;
@@ -99,7 +100,7 @@
     };
   };
 
-  # Services
+  # Hermes
   systemd.user.services.hermes = {
     description = "Hermes Agent gateway";
     wantedBy = [ "default.target" ];
