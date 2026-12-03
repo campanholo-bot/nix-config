@@ -83,6 +83,7 @@ in
   users.mutableUsers = false;
   users.users.isolino = {
     isNormalUser = true;
+    uid = 1000;
     extraGroups = [ "wheel" ];
     hashedPasswordFile = "/etc/secrets/isolino-password-hash";
   };

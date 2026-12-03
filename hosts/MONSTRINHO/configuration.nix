@@ -78,6 +78,7 @@
   # Accounts
   users.users.lavietos = {
     isNormalUser = true;
+    uid = 1001;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJU9VqlHeLAvukPFLKW8vN4BedMxQBasFvn6JYD4NCZe"
     ];
