@@ -166,6 +166,17 @@
       tailscale serve --bg --https=443 unix:/run/user/1000/rex/serve.sock
     '';
   };
+  # The subscription proxy takes no keys of its own, so only isolino (uid 1000) and root
+  # may connect to its port, the one in shared/cli-proxy-api/config.yaml.
+  networking.nftables.tables.cli-proxy-api = {
+    family = "inet";
+    content = ''
+      chain output {
+        type filter hook output priority filter; policy accept;
+        tcp dport 8317 meta skuid != { 0, 1000 } reject
+      }
+    '';
+  };
 
   system.stateVersion = "26.11";
 }
