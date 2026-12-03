@@ -178,5 +178,35 @@
     '';
   };
 
+  # Package updates
+  # Each run clones main afresh, so a run that failed leaves nothing behind.
+  systemd.services.flake-update = {
+    description = "Update flake.lock on main";
+    startAt = "04:00";
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    path = [
+      pkgs.git
+      config.nix.package
+      config.programs.ssh.package
+    ];
+    # The machine account's key, the only one that may update main.
+    environment.GIT_SSH_COMMAND = "ssh -i /etc/secrets/nix-config-push-key -o IdentitiesOnly=yes";
+    serviceConfig = {
+      Type = "oneshot";
+      RuntimeDirectory = "flake-update";
+      WorkingDirectory = "/run/flake-update";
+    };
+    script = ''
+      git clone --quiet --branch main git@github.com:campanholo-bot/nix-config.git .
+      git config user.name MONSTRINHO
+      git config user.email root@MONSTRINHO
+      nix flake update --commit-lock-file
+      if ! git diff --quiet origin/main; then
+        git push origin main
+      fi
+    '';
+  };
+
   system.stateVersion = "26.11";
 }
