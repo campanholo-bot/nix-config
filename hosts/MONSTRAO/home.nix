@@ -21,7 +21,6 @@
     enable = true;
     package = pkgs.emacs-pgtk;
     extraPackages = epkgs: [
-      epkgs.solarized-theme
       epkgs.evil
       epkgs.evil-collection
       epkgs.envrc
@@ -38,7 +37,7 @@
     enable = true;
     viAlias = true;
     vimAlias = true;
-    plugins = [ (pkgs.callPackage ./selenized.nix { }) ];
+    plugins = [ pkgs.vimPlugins.modus-themes-nvim ];
     # The module writes init.lua itself, with lines of its own, so the file is read into it.
     initLua = builtins.readFile ./nvim/init.lua;
   };

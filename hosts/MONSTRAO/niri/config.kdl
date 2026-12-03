@@ -26,12 +26,12 @@ layout {
     }
     border {
         width 1
-        active-color "#777777"
-        inactive-color "#3b3b3b"
-        urgent-color "#ed4a46"
+        active-color "#989898"
+        inactive-color "#646464"
+        urgent-color "#ff5f59"
     }
     insert-hint {
-        color "#4f9cfe80"
+        color "#00bcff80"
     }
 }
 

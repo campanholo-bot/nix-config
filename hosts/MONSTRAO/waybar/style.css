@@ -1,4 +1,4 @@
-/* Selenized Black, greys only */
+/* Modus Vivendi, greys only */
 * {
   font-family: "JetBrainsMonoNL Nerd Font", monospace;
   min-height: 0;
@@ -9,8 +9,8 @@
 }
 
 window#waybar {
-  background-color: #181818;
-  color: #b9b9b9;
+  background-color: #000000;
+  color: #ffffff;
 }
 
 #window {
@@ -27,20 +27,20 @@ window#waybar {
 #workspaces button {
   min-width: 0;
   padding: 0 4px;
-  color: #777777;
+  color: #989898;
   background: none;
 }
 
 #workspaces button.active {
-  color: #dedede;
-  background-color: #3b3b3b;
+  color: #ffffff;
+  background-color: #5a5a5a;
 }
 
 tooltip {
-  background-color: #181818;
-  border: 1px solid #3b3b3b;
+  background-color: #000000;
+  border: 1px solid #646464;
 }
 
 tooltip label {
-  color: #b9b9b9;
+  color: #ffffff;
 }

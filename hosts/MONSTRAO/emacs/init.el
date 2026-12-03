@@ -3,7 +3,7 @@
 ;;; Look
 
 (setq inhibit-startup-screen t)
-(load-theme 'solarized-selenized-black t)
+(load-theme 'modus-vivendi t)
 (set-face-attribute 'default nil :family "JetBrainsMonoNL Nerd Font")
 
 ;;; Vim keys
