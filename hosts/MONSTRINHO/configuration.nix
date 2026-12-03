@@ -1,4 +1,9 @@
-{ pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 {
   imports = [
     ./hardware-configuration.nix
@@ -134,6 +139,32 @@
     ManagedOOMMemoryPressure = "kill";
     # At 40% an agent running a flake check was killed while it was still making progress.
     ManagedOOMMemoryPressureLimit = "80%";
+  };
+
+  # Network
+  # Published addresses outlive a Tailscale restart, so each start clears them first:
+  # what someone published by hand goes.
+  systemd.services.tailnet-publish = {
+    description = "Publish T3 and Rex on the tailnet";
+    wantedBy = [ "tailscaled.service" ];
+    bindsTo = [ "tailscaled.service" ];
+    after = [ "tailscaled.service" ];
+    path = [ config.services.tailscale.package ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      # Publishing needs the host logged in and connected, which can take longer than
+      # the wait.
+      Restart = "on-failure";
+    };
+    # Each T3 listens on 3 followed by its user's uid; Rex's socket is set in home.nix.
+    script = ''
+      tailscale wait --timeout=1m
+      tailscale serve reset
+      tailscale serve --bg --https=41000 http://127.0.0.1:31000
+      tailscale serve --bg --https=41001 http://127.0.0.1:31001
+      tailscale serve --bg --https=443 unix:/run/user/1000/rex/serve.sock
+    '';
   };
 
   system.stateVersion = "26.11";
