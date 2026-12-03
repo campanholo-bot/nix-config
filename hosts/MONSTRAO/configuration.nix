@@ -127,7 +127,7 @@
   programs.fish.enable = true;
   # Nautilus's trash and disk mounting.
   services.gvfs.enable = true;
-  fonts.packages = [ pkgs.jetbrains-mono ];
+  fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 
   system.stateVersion = "26.11";
 }

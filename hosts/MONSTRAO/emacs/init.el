@@ -4,7 +4,7 @@
 
 (setq inhibit-startup-screen t)
 (load-theme 'solarized-selenized-black t)
-(set-face-attribute 'default nil :family "JetBrains Mono")
+(set-face-attribute 'default nil :family "JetBrainsMonoNL Nerd Font")
 
 ;;; Vim keys
 
