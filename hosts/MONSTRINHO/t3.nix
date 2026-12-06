@@ -1,6 +1,5 @@
 user:
 {
-  lib,
   pkgs,
   inputs,
   ...
@@ -12,8 +11,6 @@ user:
     unitConfig.ConditionUser = user;
     # The default path would hide the user's own tools from T3's agents and terminals.
     enableDefaultPath = false;
-    # Otherwise T3 downloads its own.
-    environment.T3CODE_CLOUDFLARED_PATH = lib.getExe pkgs.cloudflared;
     serviceConfig = {
       # The unwrapped CLI: the wrapper adds unused providers and a second Claude Code.
       # The port is 3 followed by the user's uid.
