@@ -9,8 +9,6 @@
     ./hardware-configuration.nix
     ./disk.nix
     ../../shared/configuration.nix
-    (import ./t3.nix "isolino")
-    (import ./t3.nix "lavietos")
   ];
 
   networking.hostName = "MONSTRINHO";
@@ -100,6 +98,25 @@
     };
   };
 
+  # T3
+  systemd.user.services.t3 = {
+    description = "T3 Code server";
+    wantedBy = [ "default.target" ];
+    unitConfig.ConditionUser = "isolino";
+    # The default path would hide the user's own tools from T3's agents and terminals.
+    enableDefaultPath = false;
+    serviceConfig = {
+      # The unwrapped CLI: the wrapper adds unused providers and a second Claude Code.
+      ExecStart = "${
+        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code.unwrapped
+      }/bin/t3 serve --host 127.0.0.1 --port 31000";
+      UMask = "0077";
+      Restart = "on-failure";
+      # T3 exits with 130 when stopped, which would leave the unit failed.
+      SuccessExitStatus = 130;
+    };
+  };
+
   # Memory caps
   systemd.slices.user.sliceConfig = {
     MemoryMax = "6G";
@@ -137,12 +154,11 @@
       # the wait.
       Restart = "on-failure";
     };
-    # Each T3 listens on 3 followed by its user's uid; Rex's socket is set in home.nix.
+    # Rex's socket is set in home.nix.
     script = ''
       tailscale wait --timeout=1m
       tailscale serve reset
       tailscale serve --bg --https=41000 http://127.0.0.1:31000
-      tailscale serve --bg --https=41001 http://127.0.0.1:31001
       tailscale serve --bg --https=443 unix:/run/user/1000/rex/serve.sock
     '';
   };
