@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   inputs,
@@ -61,6 +62,20 @@
   programs.coolercontrol.enable = true;
   # Nothing loads the driver for the board's Nuvoton fan controller by itself.
   boot.kernelModules = [ "nct6775" ];
+
+  # Network
+  # Received files wait where only root can read them. Root moves them to a
+  # directory isolino reads and only root writes, so no planted symlink can
+  # redirect root's writes.
+  systemd.services.taildrop-inbox = {
+    description = "Collect files received by Taildrop";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      ExecStart = "${lib.getExe config.services.tailscale.package} file get --loop --conflict=rename /var/lib/taildrop";
+      StateDirectory = "taildrop";
+      Restart = "on-failure";
+    };
+  };
 
   # Session
   programs.niri.enable = true;
