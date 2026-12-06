@@ -14,10 +14,6 @@
 
   home-manager.users.isolino = ./home.nix;
 
-  # Network
-  # Tailscale answers Taildrop inside its own process, where the firewall does not see it.
-  services.tailscale.disableTaildrop = true;
-
   # Nightly install
   # Staged for the next boot, so the NVIDIA driver never changes under a running session.
   system.autoUpgrade.operation = "boot";
