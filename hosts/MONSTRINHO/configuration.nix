@@ -119,11 +119,13 @@
     MemoryMax = "3G";
   };
   # T3 puts its agents and terminals in app-t3code-agents.slice, which sits inside this
-  # slice in each user's own service manager.
+  # slice in isolino's service manager, and slows that slice itself from half of RAM.
+  # MemoryHigh here slows Rex and this slice as a whole; MemoryMax caps all of it. 5G
+  # leaves about 1G of the cap for all users to T3's server, the proxy and his shells.
   systemd.user.slices.app-t3code.sliceConfig = {
-    MemoryHigh = "1792M";
-    MemoryMax = "2G";
-    MemorySwapMax = "768M";
+    MemoryHigh = "4.5G";
+    MemoryMax = "5G";
+    MemorySwapMax = "1.5G";
     ManagedOOMMemoryPressure = "kill";
     # At 40% an agent running a flake check was killed while it was still making progress.
     ManagedOOMMemoryPressureLimit = "80%";
