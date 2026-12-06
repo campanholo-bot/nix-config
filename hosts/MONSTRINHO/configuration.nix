@@ -155,6 +155,28 @@
       tailscale serve --bg --https=443 unix:/run/user/1000/rex/serve.sock
     '';
   };
+  # Only root and Tailscale's operator may send files, and nobody is the operator:
+  # isolino's agents drop a file in the folder named after its target device, and
+  # root sends it. Only root writes the folders' parent, so none can be swapped.
+  systemd.tmpfiles.rules = [
+    "d /var/spool/taildrop 0755 root root -"
+    "d /var/spool/taildrop/monstrao 0755 isolino users -"
+    # MONSTRAO's Windows 11, a tailnet device of its own.
+    "d /var/spool/taildrop/desktop-nf544ad 0755 isolino users -"
+    "d /var/spool/taildrop/iphone173 0755 isolino users -"
+    "d /var/spool/taildrop/ipad-air-gen-4 0755 isolino users -"
+  ];
+  systemd.services.taildrop-outbox = {
+    description = "Send the files in the Taildrop outbox";
+    wantedBy = [ "multi-user.target" ];
+    path = [ config.services.tailscale.package ];
+    serviceConfig = {
+      ExecStart = "${pkgs.python3.interpreter} -u ${./taildrop-outbox.py} /var/spool/taildrop ${toString config.users.users.isolino.uid}";
+      Restart = "on-failure";
+      # During a switch the folders may not exist yet; spaced restarts outlast that without reaching the start limit.
+      RestartSec = 10;
+    };
+  };
 
   # Package updates
   # Each run clones main afresh, so a run that failed leaves nothing behind.
