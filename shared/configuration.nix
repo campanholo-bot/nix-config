@@ -57,7 +57,6 @@ in
     unitConfig.ConditionUser = "isolino";
     serviceConfig = {
       ExecStart = "${llm-agents.cli-proxy-api}/bin/cli-proxy-api -config ${./cli-proxy-api/config.yaml}";
-      UMask = "0077";
       Restart = "on-failure";
     };
   };

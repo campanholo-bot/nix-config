@@ -12,7 +12,7 @@ The rules for changing this repo are in [CLAUDE.md](CLAUDE.md).
 The proxy's two Claude logins are made by hand, as isolino, on each machine.
 Each ends about a month after it is made. Once per subscription:
 
-    (umask 077 && cli-proxy-api -config /etc/cli-proxy-api/config.yaml -claude-login -no-browser)
+    cli-proxy-api -config /etc/cli-proxy-api/config.yaml -claude-login -no-browser
 
 Open the address it prints and sign in to that subscription within five
 minutes. A browser on the same machine completes the login by itself. A

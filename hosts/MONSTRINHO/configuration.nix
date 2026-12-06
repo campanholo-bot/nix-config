@@ -102,7 +102,6 @@
       ExecStart = "${
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code.unwrapped
       }/bin/t3 serve --host 127.0.0.1 --port 31000";
-      UMask = "0077";
       Restart = "on-failure";
       # T3 exits with 130 when stopped, which would leave the unit failed.
       SuccessExitStatus = 130;
