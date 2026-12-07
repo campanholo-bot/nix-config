@@ -15,6 +15,7 @@ import sys
 import time
 
 outbox, uid = sys.argv[1], int(sys.argv[2])
+refused = set()
 
 # A writer opening a file while its lease is held would otherwise kill this
 # process.
@@ -71,7 +72,6 @@ def send(target, name):
         os.close(fd)
 
 
-refused = set()
 while True:
     waiting = {t: os.listdir(os.path.join(outbox, t)) for t in os.listdir(outbox)}
     if any(waiting.values()):

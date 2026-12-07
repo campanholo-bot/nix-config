@@ -171,9 +171,10 @@
     wantedBy = [ "multi-user.target" ];
     path = [ config.services.tailscale.package ];
     serviceConfig = {
-      ExecStart = "${pkgs.python3.interpreter} -u ${./taildrop-outbox.py} /var/spool/taildrop ${toString config.users.users.isolino.uid}";
+      ExecStart = "${pkgs.python3.interpreter} -u ${./taildrop-outbox.py} /var/spool/taildrop 1000";
       Restart = "on-failure";
-      # During a switch the folders may not exist yet; spaced restarts outlast that without reaching the start limit.
+      # During a switch the folders may not exist yet; spaced restarts outlast that
+      # without reaching the start limit.
       RestartSec = 10;
     };
   };
