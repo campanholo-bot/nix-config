@@ -198,12 +198,16 @@
       RuntimeDirectory = "flake-update";
       WorkingDirectory = "/run/flake-update";
     };
+    # The check builds nothing, so a nixfmt whose style moved cannot hold the update
+    # back. MONSTRINHO's toplevel is what its 04:40 install builds anyway.
     script = ''
       git clone --quiet --branch main git@github.com:campanholo-bot/nix-config.git .
       git config user.name MONSTRINHO
       git config user.email root@MONSTRINHO
       nix flake update --commit-lock-file
       if ! git diff --quiet origin/main; then
+        nix flake check --no-build
+        nix build --no-link .#nixosConfigurations.MONSTRINHO.config.system.build.toplevel
         git push origin main
       fi
     '';
