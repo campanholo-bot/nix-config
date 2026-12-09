@@ -46,12 +46,16 @@
 
   outputs =
     {
+      self,
       nixpkgs,
       lanzaboote,
       disko,
       home-manager,
       ...
     }@inputs:
+    let
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    in
     {
       nixosConfigurations.MONSTRAO = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
@@ -80,6 +84,18 @@
           }
           ./hosts/MONSTRINHO/configuration.nix
         ];
+      };
+
+      formatter.x86_64-linux = pkgs.nixfmt-tree;
+
+      checks.x86_64-linux = {
+        MONSTRAO = self.nixosConfigurations.MONSTRAO.config.system.build.toplevel;
+        MONSTRINHO = self.nixosConfigurations.MONSTRINHO.config.system.build.toplevel;
+        formatting = pkgs.runCommand "formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
+          cd ${self}
+          find . -name '*.nix' -exec nixfmt --check {} +
+          touch $out
+        '';
       };
     };
 }
