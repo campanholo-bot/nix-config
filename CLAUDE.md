@@ -43,8 +43,10 @@ A local tree is only ever passed to `test`. A host installs `main` alone: at
 night, or at once with `sudo systemctl start nixos-upgrade`.
 
 1. Start from the current `main` of `origin`; the lock file moves there daily.
-2. Format the Nix files you touched with `nixfmt`.
-3. Build every host the change touches. A file under `shared/` touches both.
+2. Format with `nix fmt`. When it also changes files you did not touch,
+   nixfmt's style has moved: commit that reformat on its own, before the change.
+3. Build every host the change touches. A file under `shared/` touches both,
+   and `nix flake check` builds both hosts and checks the formatting.
 4. Check the change yourself as far as you can: a VM of the host needs no sudo.
    What only the VM needs comes from an uncommitted file,
    `~/nix-config-vm.nix`: a module that sets the owner's `password` and sets his
