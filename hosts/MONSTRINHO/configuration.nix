@@ -80,13 +80,11 @@
   # SSH
   services.openssh = {
     enable = true;
+    # IPv4 only: the public address is IPv6, so SSH is left to the LAN and the tailnet.
+    listenAddresses = [ { addr = "0.0.0.0"; } ];
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
-      # Off the public IPv6 address, which leaves SSH to the LAN and the tailnet. This
-      # line comes before the `AddressFamily any` that NixOS writes, and sshd takes
-      # the first.
-      AddressFamily = "inet";
     };
   };
 
