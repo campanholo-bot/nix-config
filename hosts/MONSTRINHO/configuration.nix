@@ -150,7 +150,7 @@
       tailscale wait --timeout=1m
       tailscale serve reset
       tailscale serve --bg --https=41000 http://127.0.0.1:31000
-      tailscale serve --bg --https=443 unix:/run/user/1000/rex/serve.sock
+      tailscale serve --bg --https=443 unix:/run/user/${toString config.users.users.isolino.uid}/rex/serve.sock
     '';
   };
   # Only root and Tailscale's operator may send files, and nobody is the operator:
@@ -169,7 +169,7 @@
     wantedBy = [ "multi-user.target" ];
     path = [ config.services.tailscale.package ];
     serviceConfig = {
-      ExecStart = "${pkgs.python3.interpreter} -u ${./taildrop-outbox.py} /var/spool/taildrop 1000";
+      ExecStart = "${pkgs.python3.interpreter} -u ${./taildrop-outbox.py} /var/spool/taildrop ${toString config.users.users.isolino.uid}";
       Restart = "on-failure";
       # During a switch the folders may not exist yet; spaced restarts outlast that
       # without reaching the start limit.

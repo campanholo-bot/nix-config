@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, osConfig, ... }:
 {
   imports = [
     ../../shared/home.nix
@@ -16,7 +16,9 @@
   services.rex = {
     enable = true;
     # The socket the tailnet publishing service serves at the bare host name.
-    extraListen = [ "tailnet-serve:///run/user/1000/rex/serve.sock" ];
+    extraListen = [
+      "tailnet-serve:///run/user/${toString osConfig.users.users.isolino.uid}/rex/serve.sock"
+    ];
   };
   systemd.user.services.rex = {
     # Rex's module keeps the old server running after an update, until a restart by hand.
