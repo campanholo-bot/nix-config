@@ -44,12 +44,15 @@ in
     jq
     python3
     llm-agents.claude-code
-    llm-agents.pi
+    llm-agents.codex
     llm-agents.antigravity-cli
     # Impeccable's launcher otherwise downloads its engine.
     (callPackage ./impeccable.nix { src = inputs.impeccable; })
   ];
   programs.direnv.enable = true;
+  # Codex keeps its own state in ~/.codex/config.toml, so its settings are the
+  # system layer below that file.
+  environment.etc."codex/config.toml".source = ./codex/config.toml;
 
   # Subscription proxy
   systemd.user.services.cli-proxy-api = {

@@ -96,7 +96,8 @@
     # The default path would hide the user's own tools from T3's agents and terminals.
     enableDefaultPath = false;
     serviceConfig = {
-      # The unwrapped CLI: the wrapper adds unused providers and a second Claude Code.
+      # The unwrapped CLI: the wrapper adds unused providers to T3's PATH, and Claude
+      # Code and Codex a second time.
       ExecStart = "${
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code.unwrapped
       }/bin/t3 serve --host 127.0.0.1 --port 31000";

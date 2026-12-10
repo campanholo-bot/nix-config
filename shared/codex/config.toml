@@ -1,0 +1,6 @@
+hide_agent_reasoning = true
+# Nix installs Codex.
+check_for_update_on_startup = false
+
+[analytics]
+enabled = false
