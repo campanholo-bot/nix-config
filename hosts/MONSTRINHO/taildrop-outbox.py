@@ -4,7 +4,8 @@
 # Root sends only regular files owned by UID, so an agent cannot send a file
 # only root can read: a symlink is refused at open, a hardlink to another
 # user's file by its owner. Each file is checked and sent through the same open
-# file, so swapping the path between the two changes nothing.
+# file, so swapping the path between the two changes nothing. A file replaced or
+# changed during its send stays, and a later pass sends it again.
 import fcntl
 import json
 import os
@@ -39,6 +40,15 @@ def refuse(path, reason):
         print(f"refused {path!r}: {reason}")
 
 
+# A read lease is refused while anyone has the file open for writing.
+def lease(fd):
+    try:
+        fcntl.fcntl(fd, fcntl.F_SETLEASE, fcntl.F_RDLCK)
+        return True
+    except BlockingIOError:
+        return False
+
+
 def send(target, name):
     path = os.path.join(outbox, target, name)
     try:
@@ -51,23 +61,36 @@ def send(target, name):
         if not stat.S_ISREG(st.st_mode) or st.st_uid != uid:
             refuse(path, f"not a regular file owned by uid {uid}")
             return
-        # A read lease is refused while anyone has the file open for writing,
-        # so a file still being written waits for a later pass.
-        try:
-            fcntl.fcntl(fd, fcntl.F_SETLEASE, fcntl.F_RDLCK)
-        except BlockingIOError:
+        # A file still being written waits for a later pass. The lease is let
+        # go for the send: held, it would stall a writer until the kernel
+        # breaks it anyway, after fs.lease-break-time.
+        if not lease(fd):
             return
+        ctime = os.fstat(fd).st_ctime_ns
         fcntl.fcntl(fd, fcntl.F_SETLEASE, fcntl.F_UNLCK)
         sent = subprocess.run(
             ["tailscale", "file", "cp", "--name", name, "-", f"{target}:"],
             stdin=fd,
         )
-        if sent.returncode == 0:
-            print(f"sent {path!r}")
-            try:
+        if sent.returncode != 0:
+            return
+        print(f"sent {path!r}")
+        # The name is removed only while it holds the file just sent, with no
+        # writer, unchanged since before the send. Any write moves the ctime,
+        # even within a clock tick of the stat (the kernel's multigrain
+        # timestamps), and the open fd keeps the inode number from reuse. The
+        # lease, taken again, holds off a new writer until the removal.
+        try:
+            if (
+                lease(fd)
+                and os.fstat(fd).st_ctime_ns == ctime
+                and os.path.samestat(os.lstat(path), st)
+            ):
                 os.unlink(path)
-            except OSError:
-                pass
+                return
+        except OSError:
+            return
+        print(f"kept {path!r}: changed, replaced or opened for writing during its send")
     finally:
         os.close(fd)
 
