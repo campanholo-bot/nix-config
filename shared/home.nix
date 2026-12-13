@@ -25,7 +25,6 @@
   # Claude Code
   home.file.".claude/settings.json".source = ./claude-code/settings.json;
   home.file.".claude/skills/mattpocock-skills".source = inputs.mattpocock-skills;
-  home.file.".claude/skills/impeccable".source = "${inputs.impeccable}/plugin";
 
   # Codex
   home.file.".agents/skills/engineering".source = "${inputs.mattpocock-skills}/skills/engineering";

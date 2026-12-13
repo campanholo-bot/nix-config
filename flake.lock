@@ -141,22 +141,6 @@
         "type": "github"
       }
     },
-    "impeccable": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796331076,
-        "narHash": "sha256-N7zHUxPuGHrPy9F1sMypm8qMac6xFyhgREO87N/bzTE=",
-        "owner": "pbakaus",
-        "repo": "impeccable",
-        "rev": "6b1eed9ab0ee4ae3b7257ed11024c70f91d5c607",
-        "type": "github"
-      },
-      "original": {
-        "owner": "pbakaus",
-        "repo": "impeccable",
-        "type": "github"
-      }
-    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane",
@@ -314,7 +298,6 @@
         "disko": "disko",
         "helium": "helium",
         "home-manager": "home-manager",
-        "impeccable": "impeccable",
         "lanzaboote": "lanzaboote",
         "llm-agents": "llm-agents",
         "mattpocock-skills": "mattpocock-skills",

@@ -29,11 +29,6 @@
     flake = false;
   };
 
-  inputs.impeccable = {
-    url = "github:pbakaus/impeccable";
-    flake = false;
-  };
-
   inputs.helium = {
     url = "github:oxcl/nix-flake-helium-browser";
     inputs.nixpkgs.follows = "nixpkgs";

@@ -6,12 +6,10 @@
   },
   "enabledPlugins": {
     "cc-plugin-telemetry@builtin": false,
-    "cc-plugin-plugin-authoring@builtin": false,
-    "impeccable@skills-dir": false
+    "cc-plugin-plugin-authoring@builtin": false
   },
   "env": {
-    "ANTHROPIC_BASE_URL": "http://127.0.0.1:8317",
-    "IMPECCABLE_BIN": "/run/current-system/sw/bin/impeccable"
+    "ANTHROPIC_BASE_URL": "http://127.0.0.1:8317"
   },
   "model": "opus",
   "theme": "dark",
