@@ -5,6 +5,7 @@
   ...
 }:
 let
+  t3Port = "31000";
   taildropTargets = [
     "monstrao"
     # MONSTRAO's Windows 11, a tailnet device of its own.
@@ -109,7 +110,7 @@ in
       # Code and Codex a second time.
       ExecStart = "${
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code.unwrapped
-      }/bin/t3 serve --host 127.0.0.1 --port 31000";
+      }/bin/t3 serve --host 127.0.0.1 --port ${t3Port}";
       Restart = "on-failure";
       # T3 exits with 130 when stopped, which would leave the unit failed.
       SuccessExitStatus = 130;
@@ -159,7 +160,7 @@ in
     script = ''
       tailscale wait --timeout=1m
       tailscale serve reset
-      tailscale serve --bg --https=41000 http://127.0.0.1:31000
+      tailscale serve --bg --https=41000 http://127.0.0.1:${t3Port}
       tailscale serve --bg --https=443 unix:/run/user/${toString config.users.users.isolino.uid}/rex/serve.sock
     '';
   };
