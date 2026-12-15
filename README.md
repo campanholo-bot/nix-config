@@ -64,7 +64,7 @@ runs: only a failed execution sends an alert.
 - **04:00, MONSTRINHO**: `sudo journalctl -u flake-update`. The service
   clones `main`, updates `flake.lock` and, if changed, checks evaluation,
   builds MONSTRINHO and pushes. For clone or push failures check connectivity,
-  the machine key and whether `main` moved. For an input, check or build
+  the push key and whether `main` moved. For an input, check or build
   failure, reproduce with `nix flake update` and `nix flake check` in a
   clean clone. Land a fix or retry with `sudo systemctl start flake-update`
   (can push). While this job is down packages stop moving on **both** hosts.
@@ -84,6 +84,7 @@ both hosts. To bump it, edit the tag in `flake.nix`, run `nix flake update
 lanzaboote`, review both files and follow the change procedure for both
 hosts. Confirm at the next boots.
 
-[Replace the shared Pushover credentials or test delivery](INSTALL.md#owner-only-files)
-on each host. A reboot or an outage longer than about an hour can lose an
-alert; a lost acknowledgement can duplicate one. Success is silent.
+[Replace the shared Pushover credentials](INSTALL.md#owner-only-files) or
+[test delivery](INSTALL.md#test-an-alert) on each host. A reboot or an outage
+longer than about an hour can lose an alert; a lost acknowledgement can
+duplicate one. Success is silent.
