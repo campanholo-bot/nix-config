@@ -9,8 +9,9 @@ NixOS configuration for two machines.
 
 ## Subscription proxy logins
 
-On each machine, isolino makes the proxy's two Claude logins by hand. Each
-login expires about a month after it is made. Run this once per subscription:
+On each machine, the owner makes the proxy's two Claude logins by hand. Each
+login expires about a month after it is made. Run this command as isolino, once
+per subscription:
 
     cli-proxy-api -config /etc/cli-proxy-api/config.yaml -claude-login -no-browser
 
@@ -56,13 +57,13 @@ force the push. To undo a change, land a `git revert` the same way.
 
 To change repository settings or [push keys](INSTALL.md#owner-only-files), sign
 in as `campanholo-bot` on a device other than the two hosts. Keep the active
-`main` ruleset as it is: Restrict updates, with a bypass for Repository admin
-only. Only the machine account is admin. The personal account has write
-access, not bypass.
+`main` ruleset as it is. Its one rule is Restrict updates, and only Repository
+admin can bypass it. Only the machine account is admin. The personal account
+has write access, not bypass.
 
 ## Diagnose an update
 
-Times are São Paulo local time. Read the journal on the named machine, from
+Times are São Paulo time. Read the journal on the named machine, from
 the time in the alert. Check `systemctl list-timers --all` for missed runs,
 because only a failed run sends an alert.
 
@@ -87,9 +88,9 @@ because only a failed run sends an alert.
   and the next boot.
 
 **Lanzaboote** stays on a release tag. If updates fail on both hosts, check it
-first. To update it, edit the tag in `flake.nix`, run
+first. To bump the tag, edit it in `flake.nix`, run
 `nix flake update lanzaboote`, review both files and follow the change
-procedure for both hosts. Confirm the update at each host's next boot.
+procedure for both hosts. Confirm the bump at each host's next boot.
 
 [Replace the shared Pushover credentials](INSTALL.md#owner-only-files) or
 [test delivery](INSTALL.md#test-an-alert) on each host. A reboot, or an outage

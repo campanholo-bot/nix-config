@@ -7,9 +7,10 @@
 
 You need the official x86_64 NixOS installer on a USB stick, wired Internet, a
 keyboard and screen at the machine, and access to the owner's accounts and
-Proton Pass that does not depend on either host. **Before** changing firmware,
-check this host's fallback LUKS passphrase, isolino's password, the machine
-account's login and, if Windows is encrypted, the BitLocker recovery key.
+Proton Pass. That access must not depend on either host. **Before** changing
+firmware, check this host's fallback LUKS passphrase, isolino's password, the
+machine account's login and, if Windows is encrypted, the BitLocker recovery
+key.
 Neither host needs the other to boot.
 
 The owner runs these commands. Use private Bash terminals, with no recording,
@@ -128,10 +129,10 @@ GIT_SSH_COMMAND='ssh -i /mnt/etc/secrets/nix-config-push-key -o IdentitiesOnly=y
 ## Fresh installation
 
 **Everything on this disk will be lost.** First confirm that you have backups
-kept off this machine. Give each host its own fallback passphrase, different
-from the login password. Check the keyboard layout before you type any secret.
-In the UEFI settings, enable TPM 2.0, turn Secure Boot off and enter Setup
-Mode, so that systemd-boot can enrol the keys automatically later:
+that do not depend on either host. Give each host its own fallback passphrase,
+different from the login password. Check the keyboard layout before you type
+any secret. In the UEFI settings, enable TPM 2.0, turn Secure Boot off and
+enter Setup Mode, so that systemd-boot can enrol the keys automatically later:
 
 - **MONSTRAO (ASUS)**: erase only the Platform Key (PK). Do not use "Clear All
   Secure Boot Keys". There is no separate Setup Mode switch. Start with Windows
@@ -332,14 +333,15 @@ install -d -m 700 "$dir"
 On a **running** system, use `sudo -i`, `dir=/etc/secrets` and `host=$(hostname)`
 instead. Check `stat -c '%U:%G %a %n' "$dir"` and expect `root:root 700`.
 Keep secrets out of commands, logs, Git and the Nix store. Run only the
-sections you need, or all three on a fresh installation: [password hash](#password-hash),
-[push key](#push-key), [Pushover](#pushover). If you are replacing a key to
-land a repair, follow the return step under Push key. Otherwise, [finish](#finish).
+sections you need. On a fresh installation, run all three:
+[password hash](#password-hash), [push key](#push-key), [Pushover](#pushover).
+If you are replacing a key to land a repair, follow the return step under Push
+key. Otherwise, [finish](#finish).
 
 ### Password hash
 
-Without this file, isolino can be locked out of login and sudo, and root has
-no password. Enter isolino's password at the prompt:
+Without this file, isolino can be locked out of login and sudo. Root has no
+password. Enter isolino's password at the prompt:
 
 ```bash
 (
@@ -439,10 +441,10 @@ that the repair worked. For a new system, continue below.
 
 ### Boot entry
 
-If Windows starts first or no boot device appears, use the firmware boot menu
-(F8 on ASUS). To repair the boot order, use the [installer root shell](#installer-shell)
-with the disk unmounted. Confirm that p1 is the 1 GiB ESP, then check the
-loader:
+If Windows starts first or no boot device appears, use the firmware boot menu,
+which F8 opens on ASUS. To repair the boot order, use the
+[installer root shell](#installer-shell) with the disk unmounted. Confirm that
+p1 is the 1 GiB ESP, then check the loader:
 
 ```bash
 mount -o ro /dev/nvme0n1p1 /mnt
@@ -500,8 +502,8 @@ As isolino on the installed host, at the console if SSH is not ready yet:
   available, compare `tailscale file cp --targets` on it with `taildropTargets`,
   and land any rename.
 - Make [both proxy logins](README.md#subscription-proxy-logins). Start `claude`
-  and make its own login. Run `codex login` (`codex login --device-auth` over
-  SSH). Start `agy` and sign in with Google. Run `gh auth login` for the
+  and make its own login. Run `codex login`, or `codex login --device-auth` over
+  SSH. Start `agy` and sign in with Google. Run `gh auth login` for the
   **personal** GitHub account. Check `gh auth status`, and try a short request
   in each client.
 - **MONSTRAO**: set the fan curves again in CoolerControl at
@@ -548,7 +550,7 @@ sudo systemd-run --unit=notification-test --property=OnFailure=update-failure@ru
 ```
 
 Expect one normal-priority `nix-config` alert on the iPhone. It names this
-host, the TEST job, the failure time in São Paulo time and
+host, the TEST job, the São Paulo time of the failure and
 `journalctl -u notification-test.service`. If no alert arrives, read
 `sudo journalctl -b -u 'update-failure@*' -u 'update-alert-*'`. Pushover
 accepting the alert does not prove that the iPhone received it.
