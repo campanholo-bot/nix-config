@@ -1,4 +1,9 @@
-{ pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   llm-agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
@@ -34,6 +39,20 @@ in
     flake = "github:campanholo-bot/nix-config/main";
     # `--upgrade` updates root's channels, which a flake does not read.
     upgrade = false;
+  };
+
+  # systemd merges starts of an active OnFailure unit. Order the next update
+  # after dispatch, never after delivery: each failure gets its own sender.
+  systemd.services.nixos-upgrade.after = config.systemd.services.nixos-upgrade.onFailure;
+  systemd.services."update-failure@" = {
+    serviceConfig.Type = "oneshot";
+    scriptArgs = "%i";
+    script = ''
+      failed=$(systemctl show -P InactiveEnterTimestamp "$MONITOR_UNIT")
+      exec systemd-run --no-block --collect --unit="update-alert-$INVOCATION_ID" \
+        --property=RuntimeMaxSec=1h ${pkgs.python3.interpreter} ${./update-failure.py} \
+        "$1" "$MONITOR_UNIT" "$failed"
+    '';
   };
 
   # Pushing to main

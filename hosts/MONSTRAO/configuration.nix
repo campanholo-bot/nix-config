@@ -18,6 +18,7 @@
   # Nightly install
   # Staged for the next boot, so the NVIDIA driver never changes under a running session.
   system.autoUpgrade.operation = "boot";
+  systemd.services.nixos-upgrade.onFailure = [ "update-failure@stage-main-for-next-boot.service" ];
 
   # Disk and boot
   # The partitions are made by hand beside Windows, and these names are given to them at install.

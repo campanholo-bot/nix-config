@@ -38,6 +38,7 @@ in
       upper = "06:00";
     };
   };
+  systemd.services.nixos-upgrade.onFailure = [ "update-failure@install-main.service" ];
 
   # The machine
   # It runs headless with the lid closed.
@@ -189,8 +190,9 @@ in
   systemd.services.flake-update = {
     description = "Update flake.lock on main";
     startAt = "04:00";
+    onFailure = [ "update-failure@update-flake.lock-on-main.service" ];
     wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
+    after = [ "network-online.target" ] ++ config.systemd.services.flake-update.onFailure;
     path = [
       pkgs.git
       config.nix.package
