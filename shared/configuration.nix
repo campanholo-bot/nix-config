@@ -45,6 +45,9 @@ in
   # after dispatch, never after delivery: each failure gets its own sender.
   systemd.services.nixos-upgrade.after = config.systemd.services.nixos-upgrade.onFailure;
   systemd.services."update-failure@" = {
+    # A long update can fail after its start has left the updater's rate-limit
+    # window. Limiting dispatches too would then drop a later failure.
+    startLimitIntervalSec = 0;
     serviceConfig.Type = "oneshot";
     scriptArgs = "%i";
     script = ''
