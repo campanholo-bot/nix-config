@@ -99,10 +99,17 @@ git diff --cached
 df -h /mnt
 ```
 
-Stage any formatting changes too. Check that `git diff` is empty and review
-`git diff --cached` again. Check that `/mnt` has room for both systems and
-their build files. Allow tens of GiB. Use the mounted disk for the store and
-temporary files, because the installer's RAM cannot hold both builds.
+`nix fmt` runs the nixfmt that `flake.lock` pins, so on a normal `main` it
+changes only the files you edited. Stage those formatting changes too. If it
+also changed files you did not touch, nixfmt's style has moved. Review that
+reformat and commit it alone first, naming only those files:
+`git commit -m 'Reformat with nixfmt' FILE...`. Your fix stays staged for its
+own commit below, and the push carries both commits.
+
+Check that `git diff` is empty and review `git diff --cached` again. Check
+that `/mnt` has room for both systems and their build files. Allow tens of GiB.
+Use the mounted disk for the store and temporary files, because the installer's
+RAM cannot hold both builds.
 
 ```bash
 TMPDIR=/mnt nix flake check --store /mnt \
