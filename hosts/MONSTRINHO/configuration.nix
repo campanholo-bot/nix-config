@@ -4,6 +4,15 @@
   inputs,
   ...
 }:
+let
+  taildropTargets = [
+    "monstrao"
+    # MONSTRAO's Windows 11, a tailnet device of its own.
+    "desktop-nf544ad"
+    "iphone173"
+    "ipad-air-gen-4"
+  ];
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -159,18 +168,14 @@
   # root sends it. Only root writes the folders' parent, so none can be swapped.
   systemd.tmpfiles.rules = [
     "d /var/spool/taildrop 0755 root root -"
-    "d /var/spool/taildrop/monstrao 0755 isolino users -"
-    # MONSTRAO's Windows 11, a tailnet device of its own.
-    "d /var/spool/taildrop/desktop-nf544ad 0755 isolino users -"
-    "d /var/spool/taildrop/iphone173 0755 isolino users -"
-    "d /var/spool/taildrop/ipad-air-gen-4 0755 isolino users -"
-  ];
+  ]
+  ++ map (target: "d /var/spool/taildrop/${target} 0755 isolino users -") taildropTargets;
   systemd.services.taildrop-outbox = {
     description = "Send the files in the Taildrop outbox";
     wantedBy = [ "multi-user.target" ];
     path = [ config.services.tailscale.package ];
     serviceConfig = {
-      ExecStart = "${pkgs.python3.interpreter} -u ${./taildrop-outbox.py} /var/spool/taildrop ${toString config.users.users.isolino.uid}";
+      ExecStart = "${pkgs.python3.interpreter} -u ${./taildrop-outbox.py} /var/spool/taildrop ${toString config.users.users.isolino.uid} ${builtins.concatStringsSep " " taildropTargets}";
       Restart = "on-failure";
       # During a switch the folders may not exist yet; spaced restarts outlast that
       # without reaching the start limit.
