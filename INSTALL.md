@@ -72,10 +72,7 @@ nix run "$source#nixosConfigurations.MONSTRINHO.config.system.build.mount"
 - **Forgotten password or missing file**: [replace only that file](#owner-only-files)
   and [finish](#finish). The password is read on activation.
 - **Missing Linux loader or damaged generation**: [install from main](#install-from-main)
-  on these mounts, preserving the existing secrets. First check an established
-  installation for `/mnt/var/lib/sbctl/keys/db/db.key`. If the signing key is
-  missing or the install unexpectedly runs unsigned, stop. Don't replace
-  firmware trust blindly.
+  on these mounts, preserving the existing secrets.
 - **Broken config**: land the repair below before reinstalling.
 
 ### Land a fix from the installer
@@ -92,13 +89,18 @@ git config user.email '199099542+enzo-campanholo@users.noreply.github.com'
 nix fmt
 git diff
 git diff --cached
+df -h /mnt
 ```
 
 Stage any formatting changes too. Check `git diff` is empty and review
-`git diff --cached` again. Then:
+`git diff --cached` again. Check that `/mnt` has room for both systems and
+build files (allow tens of GiB). Use the mounted disk for the store and
+temporary files: the installer's RAM won't hold both builds.
 
 ```bash
-nix flake check
+TMPDIR=/mnt nix flake check --store /mnt \
+  --option extra-substituters https://cache.numtide.com \
+  --option extra-trusted-public-keys 'niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g='
 git commit -m 'Restore boot'  # describe the actual fix
 git status --short
 git log -1 --format='%H %s'
@@ -271,6 +273,12 @@ For a fresh install continue below.
 
 ### Install from main
 
+**Recovery**, with or without a config fix: on an established system run
+`test -s /mnt/var/lib/sbctl/keys/db/db.key && echo 'Signing key present'`.
+Stop if it prints nothing or the install reports `Installing unsigned artifacts`.
+Only a fresh install or an interrupted first installation before key generation
+can run unsigned.
+
 In the installer clone, `git rev-parse HEAD` and `git ls-remote origin main`
 must show the same reviewed ID (the pushed fix if recovering). Refresh the
 source to that exact commit on GitHub, not a local tree or cached branch:
@@ -283,7 +291,9 @@ nixos-install --no-root-password --flake "$source#$host" \
 ```
 
 Expect the right revision, `Successfully installed Lanzaboote.` and
-`installation finished!`. The first install may warn about channels, missing
+`installation finished!`. When restoring a missing loader, an error reading
+the old `systemd-bootx64.efi` is expected only if Lanzaboote then replaces it
+with a signed binary. The first install may warn about channels, missing
 password hash and unsigned boot files.
 
 - **Fresh**: create all three files below, then [finish](#finish).
@@ -304,7 +314,8 @@ On a **running** system use `sudo -i`, `dir=/etc/secrets` and `host=$(hostname)`
 instead. Check `stat -c '%U:%G %a %n' "$dir"`: expect `root:root 700`.
 Keep secrets out of commands, logs, Git and the Nix store. Run only the
 sections you need, all three on a fresh install: [password hash](#password-hash),
-[push key](#push-key), [Pushover](#pushover). Then [finish](#finish).
+[push key](#push-key), [Pushover](#pushover). If replacing a key to land a
+repair, follow the return step under Push key. Otherwise [finish](#finish).
 
 ### Password hash
 
@@ -346,6 +357,10 @@ mv -T "$key.new" "$key"
 
 Remove the previous key for **this host** from the account. Revoke lost keys
 immediately. Without the key this host cannot land changes or push lock updates.
+
+**Before an emergency push**: confirm the new fingerprint is registered and
+`stat -c '%U:%G %a %n' "$key"` shows `root:root 600`. Keep the disk mounted
+and [return to the repair](#land-a-fix-from-the-installer).
 
 ### Pushover
 
