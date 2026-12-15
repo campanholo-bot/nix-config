@@ -189,9 +189,10 @@ export NIX_CONFIG='experimental-features = nix-command flakes'
 ```
 
 Require `UEFI`, `nixos`, the expected commit and just one internal disk,
-`/dev/nvme0n1`. Require no mounts on it, no open `crypted` and nothing
-mounted under `/mnt`. Match model, serial, size and partitions to the intended
-disk. Stop on ambiguity.
+`/dev/nvme0n1`. `lsblk` also lists the installer's `loop0` and the USB stick;
+neither is internal. Require no mounts on `/dev/nvme0n1`, no open `crypted`
+and nothing mounted under `/mnt`. Match model, serial, size and partitions to
+the intended disk. Stop on ambiguity.
 
 - MONSTRAO: Kingston SKC3000D2048G, 2 TB.
 - MONSTRINHO: CL4-3D256-Q11 NVMe SSSTC 256GB (about 238 GiB). Check
@@ -203,9 +204,10 @@ disk. Stop on ambiguity.
 
 ### MONSTRAO only
 
-Check `lsblk` above and `sgdisk -p /dev/nvme0n1` together: GPT, p1 EFI
+Check `lsblk` above and `sgdisk -p /dev/nvme0n1` together: p1 EFI
 (1 GiB FAT32), p2 MSR, p3 Windows, p4 Windows recovery, then free space
-and **no p5**. Add p5 in the free space and rename the ESP without formatting it:
+and **no p5**. `sgdisk` must print no warning, which shows the disk is GPT.
+Add p5 in the free space and rename the ESP without formatting it:
 
 ```bash
 sgdisk -n 5:0:0 -c 5:nixos -c 1:ESP /dev/nvme0n1
@@ -214,8 +216,9 @@ sgdisk -p /dev/nvme0n1
 readlink -e /dev/disk/by-partlabel/{ESP,nixos}
 ```
 
-Require p1–4 unchanged except the ESP name, p5 Linux filesystem after p4
-(about 630 GiB), links to `/dev/nvme0n1p1` and `/dev/nvme0n1p5` in order.
+Require p1–4 unchanged except the ESP name, p5 after p4 with code `8300`
+(Linux filesystem), name `nixos` and about 630 GiB, and links to
+`/dev/nvme0n1p1` and `/dev/nvme0n1p5` in order.
 Encrypt **only the new p5**, confirm `YES` and enter the fallback passphrase:
 
 ```bash
@@ -294,7 +297,9 @@ Expect the right revision, `Successfully installed Lanzaboote.` and
 `installation finished!`. When restoring a missing loader, an error reading
 the old `systemd-bootx64.efi` is expected only if Lanzaboote then replaces it
 with a signed binary. The first install may warn about channels, missing
-password hash and unsigned boot files.
+password hash and unsigned boot files. The install also prints
+`copying channel...` and `Not checking switch inhibitors (action = boot)`.
+Both are harmless.
 
 - **Fresh**: create all three files below, then [finish](#finish).
 - **Recovery**: keep the existing files, set `dir=/mnt/etc/secrets` and
@@ -333,7 +338,7 @@ password. Enter isolino's password at the prompt:
 )
 ```
 
-On a running host see [when it takes effect](README.md#change-the-password).
+On a running host see [when it takes effect](README.md#when-an-upgrade-takes-effect).
 
 ### Push key
 
@@ -491,8 +496,9 @@ and reboot if staged.
 - After replacing MONSTRAO, as isolino there generate `ssh-keygen -t ed25519
   -N ''` at the default path. Never overwrite a working key. Put the line from
   `cat ~/.ssh/id_ed25519.pub` in `users.users.isolino.openssh.authorizedKeys.keys`
-  in `hosts/MONSTRINHO/configuration.nix`, replacing the old key. Remove lost
-  keys promptly. Keep console access until the new key works.
+  in `hosts/MONSTRINHO/configuration.nix`, in place of the replaced MONSTRAO's
+  key if the list has one. Remove lost keys promptly. Keep console access until
+  the new key works.
 - After replacing MONSTRINHO, read `cat /etc/ssh/ssh_host_ed25519_key.pub`
   and `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` at its console. Set
   `programs.ssh.knownHosts."monstrinho".publicKey` in `hosts/MONSTRAO/configuration.nix`

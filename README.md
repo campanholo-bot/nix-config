@@ -21,10 +21,10 @@ paste that page's address into the prompt the command shows.
 The exit status does not show whether the login worked: only the last line,
 "Claude authentication successful!", does.
 
-## Change the password
+## When an upgrade takes effect
 
-On each machine, the owner [replaces the password hash](INSTALL.md#owner-only-files).
-The new password takes effect at the next system activation, not at staging.
+Upgrades and password changes take effect at the next system activation, not
+at staging.
 
 - **MONSTRAO**: reboot. Upgrades only stage the system for the next boot.
 - **MONSTRINHO**: run `sudo systemctl start nixos-upgrade` or wait for the
@@ -33,6 +33,9 @@ The new password takes effect at the next system activation, not at staging.
   after the build. After 04:00 and before 06:00 (São Paulo time), it schedules
   a reboot. Outside that window, even a successful run only stages the upgrade.
   Reboot or wait for a later activation.
+
+To change the password, the owner [replaces the password hash](INSTALL.md#owner-only-files)
+on each machine.
 
 ## Land a change
 
@@ -70,7 +73,7 @@ runs: only a failed execution sends an alert.
   (can push). While this job is down packages stop moving on **both** hosts.
 - **04:40, either host**: `sudo journalctl -u nixos-upgrade`. Each builds
   `main` for itself. MONSTRAO only stages it; MONSTRINHO follows the
-  [switch or reboot rules above](#change-the-password). Compare `readlink -f
+  [switch or reboot rules above](#when-an-upgrade-takes-effect). Compare `readlink -f
   /run/current-system /nix/var/nix/profiles/system`. For fetch errors check
   network and cache access. For a build failure check that host with
   `nix build .#nixosConfigurations.HOST.config.system.build.toplevel` on
