@@ -48,6 +48,13 @@ As `campanholo-bot`, from a phone or another machine, add the printed public
 half as an SSH key of the account.
 
 To change isolino's password, on each machine, as root, write a new hash with
-`mkpasswd -m yescrypt` to `/etc/secrets/isolino-password-hash`. Then activate
-the config again: on MONSTRINHO, `sudo systemctl start nixos-upgrade` or wait
-for the night; on MONSTRAO, reboot, because its upgrade only stages.
+`mkpasswd -m yescrypt` to `/etc/secrets/isolino-password-hash`. The new
+password takes effect at the next system activation, not at staging.
+
+- **MONSTRAO**: reboot. Upgrades only stage the system for the next boot.
+- **MONSTRINHO**: run `sudo systemctl start nixos-upgrade` or wait for the
+  nightly run. If the kernel, its modules and the initrd match the booted
+  system, the upgrade switches immediately. If any differ, it checks the time
+  after the build. After 04:00 and before 06:00 (São Paulo time), it schedules
+  a reboot. Outside that window, even a successful run only stages the upgrade.
+  Reboot or wait for a later activation.
