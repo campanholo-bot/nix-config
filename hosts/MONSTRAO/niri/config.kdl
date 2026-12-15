@@ -54,7 +54,17 @@ binds {
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
     Mod+Shift+S hotkey-overlay-title="Suspend" { spawn "systemctl" "suspend"; }
-    Mod+X hotkey-overlay-title="Power Menu" { spawn-sh r#"case $(printf 'Lock\nSuspend\nLog out\nReboot\nPower off' | fuzzel --dmenu) in Lock) swaylock ;; Suspend) systemctl suspend ;; "Log out") niri msg action quit --skip-confirmation ;; Reboot) systemctl reboot ;; "Power off") systemctl poweroff ;; esac"#; }
+    Mod+X hotkey-overlay-title="Power Menu" {
+        spawn-sh r#"
+            case $(printf 'Lock\nSuspend\nLog out\nReboot\nPower off' | fuzzel --dmenu) in
+                Lock) swaylock ;;
+                Suspend) systemctl suspend ;;
+                "Log out") niri msg action quit --skip-confirmation ;;
+                Reboot) systemctl reboot ;;
+                "Power off") systemctl poweroff ;;
+            esac
+        "#
+    }
     Mod+Shift+B hotkey-overlay-title="Show or Hide the Bar" { spawn "pkill" "-SIGUSR1" "waybar"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
