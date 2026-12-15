@@ -57,11 +57,6 @@
         modules = [
           lanzaboote.nixosModules.lanzaboote
           home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; };
-          }
           ./hosts/MONSTRAO/configuration.nix
         ];
       };
@@ -72,11 +67,6 @@
           lanzaboote.nixosModules.lanzaboote
           disko.nixosModules.disko
           home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; };
-          }
           ./hosts/MONSTRINHO/configuration.nix
         ];
       };
