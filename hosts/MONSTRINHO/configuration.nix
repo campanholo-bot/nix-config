@@ -9,7 +9,7 @@ let
   taildropTargets = [
     "monstrao"
     # MONSTRAO's Windows 11, a tailnet device of its own.
-    "desktop-nf544ad"
+    "monstrao-win"
     "iphone173"
     "ipad-air-gen-4"
   ];
@@ -55,7 +55,11 @@ in
   # No desktop starts it, so it would otherwise never see the battery run down.
   systemd.services.upower.wantedBy = [ "multi-user.target" ];
   services.fwupd.enable = true;
-  environment.systemPackages = [ pkgs.ghostty.terminfo ];
+  environment.systemPackages = [
+    pkgs.ghostty.terminfo
+    # Wakes MONSTRAO from a Rex shell. Unlike etherwake, it needs no root.
+    pkgs.wakeonlan
+  ];
   # Browsers that tools download (T3's Chrome, Playwright, Puppeteer) are generic
   # Linux binaries.
   programs.nix-ld = {
