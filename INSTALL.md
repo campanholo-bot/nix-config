@@ -141,45 +141,29 @@ different from the login password. Check the keyboard layout before you type
 any secret. In the UEFI settings, enable TPM 2.0, turn Secure Boot off and
 enter Setup Mode, so that systemd-boot can enrol the keys automatically later:
 
-- **MONSTRAO (ASUS)**: erase only the Platform Key (PK). Do not use "Clear All
-  Secure Boot Keys". There is no separate Setup Mode switch. Start with Windows
-  below.
+- **MONSTRAO (ASUS)**: first flash the BIOS and set the list in section 0 of
+  the Windows stick's `windows-config\README.md`. Then erase only the
+  Platform Key (PK). Do not use "Clear All Secure Boot Keys". There is no
+  separate Setup Mode switch. Start with Windows below.
 - **MONSTRINHO (Dell)**: use the firmware's key management to enter Setup Mode,
   where no PK is present. The exact Dell control is not confirmed. Stop if you
   are unsure. [Start the NixOS installer](#installer-shell), then [wipe with disko](#monstrinho-only).
 
 ### MONSTRAO Windows first
 
-Boot the Windows 11 installer in UEFI mode. Press Shift+F10, then run
-`diskpart`, `list disk`, `select disk N` with the disk's number in place of N,
-`detail disk` and `list partition`. Check that you selected the **only internal
-disk**, Kingston SKC3000D2048G, 2 TB, and that every existing partition belongs
-to the machine you are erasing. Disconnect other storage. Only after you
-confirm the selection, run:
+Disconnect other storage. Boot the Windows install stick in UEFI mode from
+the firmware boot menu (F8). Its answer file erases disk 0, which on MONSTRAO
+is the Kingston SKC3000D2048G, and installs Windows 11 Pro without
+encryption, with the clock in UTC. Setup stops at the product-key page before
+it touches the disk. Switch off there to cancel, or press "I don't have a
+product key" to go on. Then follow section 1 of the stick's
+`windows-config\README.md`: set the password, let the configuration apply,
+and check it.
 
-```text
-clean
-convert gpt
-create partition efi size=1024
-format quick fs=fat32
-create partition msr size=16
-exit
-```
-
-In Setup, give Windows about 1.2 TiB of the free space and leave the rest
-unallocated. Install without encryption. In Windows, check Disk Management for
-one 1 GiB ESP, Windows followed immediately by the recovery partition, then
-about 630 GiB of free space. Check the MSR with DiskPart too. Stop on any
-difference. In an administrator Command Prompt, run:
-
-```text
-manage-bde -status C:
-reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
-```
-
-Expect C: to be fully decrypted and the UTC clock change to succeed. If
-Windows has started encrypting by itself, save the recovery key, turn off
-device encryption or BitLocker, and wait for decryption to finish. Shut down
+In Windows, check Disk Management for one 1 GiB ESP, Windows followed
+immediately by a 2 GiB recovery partition, then about 676 GiB of free space.
+Check the MSR with DiskPart too. Stop on any difference. In Terminal (Admin),
+run `manage-bde -status C:` and expect C: to be fully decrypted. Shut down
 fully. [Start the NixOS installer](#installer-shell), then [create Linux space](#monstrao-only).
 
 ## Installer shell
@@ -237,7 +221,7 @@ readlink -e /dev/disk/by-partlabel/{ESP,nixos}
 ```
 
 Require p1 to p4 unchanged apart from the ESP's name. Require p5 after p4,
-with code `8300` (Linux filesystem), name `nixos` and about 630 GiB. Require
+with code `8300` (Linux filesystem), name `nixos` and about 676 GiB. Require
 the links to point to `/dev/nvme0n1p1` and `/dev/nvme0n1p5`, in that order.
 Encrypt **only the new p5**. Confirm with `YES` and enter the fallback
 passphrase:
@@ -438,11 +422,12 @@ that the repair worked. For a new system, continue below.
    Enable Secure Boot in the firmware. On ASUS you may need to set OS Type to
    Windows UEFI Mode. Boot Linux again, [enrol the TPM](#tpm-unlock) and check
    that the disk unlocks automatically.
-3. **MONSTRAO**: start Windows from the Linux menu. Enable BitLocker on C:
-   and save the recovery key in Proton Pass. Check that `manage-bde -status C:`
-   shows protection on. Start Windows again from the same menu. Expect no
-   recovery prompt. If Windows asks for the key, enter the saved key and check
-   the firmware boot order.
+3. **MONSTRAO**: start Windows from the firmware boot menu (F8), not the
+   Linux menu, which cannot start Windows until BitLocker is on. Enable
+   BitLocker on C: and save the recovery key in Proton Pass. Check that
+   `manage-bde -status C:` shows protection on. Now start Windows from the
+   Linux menu. Expect no recovery prompt. If Windows asks for the key, enter
+   the saved key and check the firmware boot order.
 4. On Linux, check `systemctl --failed` and `systemctl status home-manager-isolino`.
    Look into any failure before you rely on the host. [Restore access](#accounts-and-devices).
 
@@ -476,9 +461,12 @@ boot.
 ### TPM unlock
 
 After a firmware update or a change of Secure Boot keys, enter the fallback
-passphrase at the machine if it asks for it. Update the laptop's firmware only
-while someone is at the laptop. For the first enrolment and for a replacement,
-run this on the installed host as isolino:
+passphrase at the machine if it asks for it. On MONSTRAO, before an ASUS BIOS
+or GPU firmware update, suspend BitLocker in Windows from Terminal (Admin)
+with `manage-bde -protectors -disable C: -RebootCount 1`. It resumes after the
+next Windows start. Secure Boot key changes do not affect BitLocker. Update
+the laptop's firmware only while someone is at the laptop. For the first
+enrolment and for a replacement, run this on the installed host as isolino:
 
 ```bash
 sudo bootctl status | grep 'Secure Boot'
