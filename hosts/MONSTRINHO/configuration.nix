@@ -10,8 +10,8 @@ let
     "monstrao"
     # MONSTRAO's Windows 11, a tailnet device of its own.
     "monstrao-win"
-    "iphone173"
-    "ipad-air-gen-4"
+    "iphone"
+    "ipad"
   ];
 in
 {
