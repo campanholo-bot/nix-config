@@ -12,7 +12,9 @@ input {
 }
 
 // The monitor advertises 60 Hz as its preferred mode.
-output "DP-3" {
+// Matched by make, model and serial: the connector name moves when the
+// firmware hides the iGPU.
+output "PNP(AOC) 24G2W1G4 0x000005DE" {
     mode "1920x1080@144.001"
 }
 
