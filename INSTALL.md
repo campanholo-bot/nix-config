@@ -142,7 +142,8 @@ any secret. In the UEFI settings, enable TPM 2.0, turn Secure Boot off and
 enter Setup Mode, so that systemd-boot can enrol the keys automatically later:
 
 - **MONSTRAO (ASUS)**: first flash the BIOS and set the list in section 0 of
-  the Windows stick's `windows-config\README.md`. Then erase only the
+  the Windows stick's `windows-config\README.md`. The list turns on EXPO for
+  the memory and Resizable BAR for the GPU. Then erase only the
   Platform Key (PK). Do not use "Clear All Secure Boot Keys". There is no
   separate Setup Mode switch. Start with Windows below.
 - **MONSTRINHO (Dell)**: use the firmware's key management to enter Setup Mode,
@@ -176,7 +177,9 @@ another machine on the same LAN, run
 `ssh -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile="$(mktemp)" nixos@ADDRESS`
 with the wired IPv4 address in place of ADDRESS. Match the fingerprint before
 you enter the temporary password. If SSH fails, run the same steps at the
-laptop console.
+laptop console. There, in the root shell below, run `loadkeys br-abnt2`
+before you type MONSTRINHO's fallback passphrase, so that you type it in the
+layout of the boot prompt.
 
 On the installer, run `sudo -i`. In this root Bash shell, set `host=MONSTRAO` or
 `host=MONSTRINHO`, then run:
@@ -419,6 +422,18 @@ that the repair worked. For a new system, continue below.
    have succeeded. Together they create the signing keys, sign the loader and
    prepare the enrolment of the keys, Microsoft's included.
 2. Run `sudo reboot` and boot Linux again. Let systemd-boot enrol the keys.
+   It restarts by itself. Boot Linux and log in, with Secure Boot still off,
+   and check the enrolled keys:
+
+   ```bash
+   sudo nix run nixpkgs#sbctl -- status
+   sudo nix run nixpkgs#sbctl -- list-enrolled-keys
+   ```
+
+   Require `Setup Mode: ✓ Disabled`. Require `Platform Key`, the owner's key,
+   as the only PK, and `Key Exchange Key` and `Database Key` beside
+   Microsoft's keys under KEK and DB. Otherwise stop. The firmware did not
+   take the owner's keys, and Secure Boot would refuse to start Linux.
    Enable Secure Boot in the firmware. On ASUS you may need to set OS Type to
    Windows UEFI Mode. Boot Linux again, [enrol the TPM](#tpm-unlock) and check
    that the disk unlocks automatically.
@@ -429,6 +444,10 @@ that the repair worked. For a new system, continue below.
    Linux menu. Expect no recovery prompt. If Windows asks for the key, enter
    the saved key and check the firmware boot order.
 4. On Linux, check `systemctl --failed` and `systemctl status home-manager-isolino`.
+   On MONSTRAO, also check two settings from the firmware list:
+   `nvidia-smi -q -d MEMORY` shows a BAR1 total of 16384 MiB, and
+   `udevadm info -q property /sys/class/dmi/id | grep CONFIGURED_SPEED` shows
+   6000 for each memory module.
    Look into any failure before you rely on the host. [Restore access](#accounts-and-devices).
 
 ### Boot entry
@@ -465,8 +484,24 @@ passphrase at the machine if it asks for it. On MONSTRAO, before an ASUS BIOS
 or GPU firmware update, suspend BitLocker in Windows from Terminal (Admin)
 with `manage-bde -protectors -disable C: -RebootCount 1`. It resumes after the
 next Windows start. Secure Boot key changes do not affect BitLocker. Update
-the laptop's firmware only while someone is at the laptop. For the first
-enrolment and for a replacement, run this on the installed host as isolino:
+the laptop's firmware only while someone is at the laptop.
+
+If MONSTRAO's firmware refuses to start Linux under Secure Boot after a BIOS
+flash or F5, the firmware may have restored ASUS's factory keys. ASUS does not
+document whether a flash or F5 does this. Turn Secure Boot off, boot Linux and
+run `sudo nix run nixpkgs#sbctl -- list-enrolled-keys`. If the PK is still
+`Platform Key`, the owner's keys are in place, and the fault lies elsewhere.
+Otherwise, check that `sudo ls /boot/loader/keys/auto` lists `PK.auth`,
+`KEK.auth` and `db.auth`, the enrolment files that the first boots left on
+the ESP. In the firmware's key management, erase only the PK again, as in
+[fresh installation](#fresh-installation). Boot Linux. systemd-boot enrols
+the keys from those files and restarts. Check the keys as in
+[first boots](#first-boots) step 2, enable Secure Boot, then enrol the TPM
+below. This way back follows the systemd-boot and Lanzaboote documentation,
+but nobody has tried it on this board yet.
+
+For the first enrolment and for a replacement, run this on the installed host
+as isolino:
 
 ```bash
 sudo bootctl status | grep 'Secure Boot'
