@@ -87,6 +87,12 @@
   };
   console.font = "ter-v24b";
   console.packages = [ pkgs.terminus_font ];
+  # The NVIDIA driver replaces the firmware framebuffer after the console font
+  # is set, and the kernel font returns. systemd sets it again only for a new
+  # vtcon device, which the swap does not create.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="graphics", KERNEL=="fb[0-9]*", RUN+="${config.systemd.package}/bin/systemctl --no-block restart systemd-vconsole-setup.service"
+  '';
   systemd.user.services.swaybg = {
     description = "Wallpaper";
     wantedBy = [ "graphical-session.target" ];
