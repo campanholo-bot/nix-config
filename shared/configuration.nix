@@ -72,6 +72,8 @@ in
     python3
     llm-agents.claude-code
     llm-agents.codex
+    # Codex warns at every start when its sandbox finds no bwrap on PATH.
+    bubblewrap
     llm-agents.antigravity-cli
   ];
   programs.direnv.enable = true;
