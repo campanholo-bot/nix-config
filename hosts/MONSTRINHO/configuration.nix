@@ -90,7 +90,12 @@ in
   };
 
   # Accounts
-  users.users.isolino.linger = true;
+  users.users.isolino = {
+    linger = true;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDPBmDyPVoAlr08ZmAzeEZaOCe0oILJD/6FXgjuTPkVv isolino@MONSTRAO"
+    ];
+  };
 
   # SSH
   services.openssh = {
