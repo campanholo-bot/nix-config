@@ -28,6 +28,8 @@
       epkgs.tuareg
       (epkgs.callPackage ./lean4-mode.nix { })
       epkgs.markdown-mode
+      epkgs.magit
+      epkgs.vterm
     ];
   };
   xdg.configFile."emacs/init.el".source = ./emacs/init.el;
