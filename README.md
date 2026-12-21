@@ -28,6 +28,9 @@ Upgrades and password changes take effect at the next system activation, not
 when they are staged.
 
 - **MONSTRAO**: reboot. An upgrade only stages the system for the next boot.
+  A landed change is staged by the nightly run at 04:40, or at once by
+  `sudo systemctl start nixos-upgrade`. A reboot before that starts the old
+  system.
 - **MONSTRINHO**: run `sudo systemctl start nixos-upgrade` or wait for the
   nightly run. If the kernel, its modules and the initrd match the booted
   system, the upgrade switches at once. If any of them differ, the upgrade
