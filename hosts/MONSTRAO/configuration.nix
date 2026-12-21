@@ -92,6 +92,9 @@
   # vtcon device, which the swap does not create.
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="graphics", KERNEL=="fb[0-9]*", RUN+="${config.systemd.package}/bin/systemctl --no-block restart systemd-vconsole-setup.service"
+    # The Logitech receiver wakes the machine seconds after every suspend; only
+    # the keyboard and the power button should wake it.
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="046d", ATTR{idProduct}=="c547", ATTR{power/wakeup}="disabled"
   '';
   systemd.user.services.swaybg = {
     description = "Wallpaper";
