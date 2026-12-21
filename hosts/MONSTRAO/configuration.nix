@@ -131,7 +131,14 @@
     fuzzel
     ghostty
     inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.helium
-    sioyek
+    # Under Qt's Wayland platform on the NVIDIA driver, EGL refuses Sioyek's
+    # OpenGL context (EGL_BAD_MATCH) and no window appears; X11 draws it.
+    (symlinkJoin {
+      name = "sioyek";
+      paths = [ sioyek ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = "wrapProgram $out/bin/sioyek --set QT_QPA_PLATFORM xcb";
+    })
     loupe
     # Its MPRIS script lets playerctl, and so the media keys, reach it.
     (mpv.override { scripts = [ mpvScripts.mpris ]; })
