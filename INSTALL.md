@@ -144,8 +144,12 @@ enter Setup Mode, so that systemd-boot can enrol the keys automatically later:
 - **MONSTRAO (ASUS)**: first flash the BIOS and set the list in section 0 of
   the Windows stick's `windows-config\README.md`. The list turns on EXPO for
   the memory and Resizable BAR for the GPU. Then erase only the
-  Platform Key (PK). Do not use "Clear All Secure Boot Keys". There is no
-  separate Setup Mode switch. Start with Windows below.
+  Platform Key (PK). Under Boot, Secure Boot, set OS Type to Other OS and
+  Secure Boot Mode to Custom. Custom shows Key Management. Under Key
+  Management, PK Management, choose Delete key. Do not use "Clear All Secure
+  Boot Keys". There is no separate Setup Mode switch. Save with F10. After the
+  restart, open PK Management again and expect 0 keys. On the first try the
+  key came back. Start with Windows below.
 - **MONSTRINHO (Dell)**: use the firmware's key management to enter Setup Mode,
   where no PK is present. The exact Dell control is not confirmed. Stop if you
   are unsure. [Start the NixOS installer](#installer-shell), then [wipe with disko](#monstrinho-only).
@@ -297,7 +301,7 @@ tree or a cached branch:
 
 ```bash
 source=github:campanholo-bot/nix-config/$(git rev-parse HEAD)
-nixos-install --no-root-password --flake "$source#$host" \
+nixos-install --no-root-password --no-channel-copy --flake "$source#$host" \
   --option extra-substituters https://cache.numtide.com \
   --option extra-trusted-public-keys 'niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g='
 ```
@@ -307,8 +311,7 @@ Expect the right revision, `Successfully installed Lanzaboote.` and
 the old `systemd-bootx64.efi` is expected only if Lanzaboote then replaces it
 with a signed binary. The first install may warn about channels, a missing
 password hash and unsigned boot files. The install also prints
-`copying channel...` and `Not checking switch inhibitors (action = boot)`.
-Both are harmless.
+`Not checking switch inhibitors (action = boot)`. It is harmless.
 
 - **Fresh installation**: create all three files below, then [finish](#finish).
 - **Recovery**: keep the existing files, set `dir=/mnt/etc/secrets` and
@@ -360,6 +363,8 @@ ssh-keygen -t ed25519 -N '' -C "push key, $host" -f "$key.new"
 cat "$key.new.pub"
 ```
 
+The console has no clipboard. To read the public key on a phone, show it as a
+QR code with `nix run nixpkgs#qrencode -- -t ansiutf8 < "$key.new.pub"`.
 Do not overwrite a pending key. On a device other than the two hosts, sign in
 to GitHub as `campanholo-bot`. In Settings, under SSH and GPG keys, add the
 printed public key as an authentication key. Check its fingerprint with
@@ -416,8 +421,10 @@ that the repair worked. For a new system, continue below.
 
 ## First boots
 
-1. Boot Linux at the machine and enter the fallback passphrase. The first boot
-   is unsigned. Log in as isolino. Check
+1. Boot Linux at the machine and enter the fallback passphrase. If Windows
+   starts instead, or the firmware boot menu lists no Linux Boot Manager,
+   [repair the boot entry](#boot-entry). MONSTRAO needed this after its
+   install on 2026-12-20. The first boot is unsigned. Log in as isolino. Check
    `systemctl status generate-sb-keys prepare-sb-auto-enroll`. Both units must
    have succeeded. Together they create the signing keys, sign the loader and
    prepare the enrolment of the keys, Microsoft's included.
@@ -434,8 +441,8 @@ that the repair worked. For a new system, continue below.
    as the only PK, and `Key Exchange Key` and `Database Key` beside
    Microsoft's keys under KEK and DB. Otherwise stop. The firmware did not
    take the owner's keys, and Secure Boot would refuse to start Linux.
-   Enable Secure Boot in the firmware. On ASUS you may need to set OS Type to
-   Windows UEFI Mode. Boot Linux again, [enrol the TPM](#tpm-unlock) and check
+   Enable Secure Boot in the firmware. On ASUS, set OS Type to Windows UEFI
+   Mode and leave Secure Boot Mode on Custom. Boot Linux again, [enrol the TPM](#tpm-unlock) and check
    that the disk unlocks automatically.
 3. **MONSTRAO**: start Windows from the firmware boot menu (F8), not the
    Linux menu, which cannot start Windows until BitLocker is on. Enable
@@ -533,9 +540,10 @@ As isolino on the installed host, at the console if SSH is not ready yet:
   and land any rename.
 - Make [both proxy logins](README.md#subscription-proxy-logins). Start `claude`
   and make its own login. Run `codex login`, or `codex login --device-auth` over
-  SSH. Start `agy` and sign in with Google. Run `gh auth login` for the
-  **personal** GitHub account. Check `gh auth status`, and try a short request
-  in each client.
+  SSH. Start `agy` and sign in with Google. Start Helium, then run
+  `gh auth login` for the **personal** GitHub account. If `gh` starts Helium
+  itself, it waits until you quit Helium. Check `gh auth status`, and try a
+  short request in each client.
 - **MONSTRAO**: set the fan curves again in CoolerControl at
   `http://127.0.0.1:11987`. Check that the fans respond.
 - **MONSTRINHO**: check that `sudo tailscale serve status` lists T3 on HTTPS
